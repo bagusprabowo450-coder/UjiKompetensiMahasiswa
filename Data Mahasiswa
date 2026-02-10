@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Monitoring Mahasiswa - Neon Mode</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00c1;
+            --neon-green: #00ff88;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--neon-blue);
+            text-shadow: 0 0 15px var(--neon-blue);
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+        }
+
+        /* Container Responsive */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr; /* Default Mobile */
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Tablet & Laptop Layout */
+        @media (min-width: 768px) {
+            .grid-container { grid-template-columns: 1fr 1fr; }
+            .full-width { grid-column: span 2; }
+            h1 { font-size: 2.5rem; }
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            overflow-x: auto; /* Untuk tabel di HP */
+        }
+
+        .glow-pink { border-color: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); }
+        .glow-green { border-color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+        /* Tabel Responsive */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 400px; /* Mencegah tabel terlalu ciut */
+        }
+
+        th {
+            color: var(--neon-pink);
+            text-align: left;
+            padding: 12px;
+            border-bottom: 2px solid var(--neon-pink);
+        }
+
+        td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; }
+
+        /* Input & Button */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--neon-blue);
+            color: #fff;
+            border-radius: 8px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: var(--neon-green);
+            color: #000;
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        /* Lampu Indikator */
+        .led {
+            width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+            margin-right: 5px; animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        #log {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            height: 100px;
+            overflow-y: auto;
+            color: var(--neon-green);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>GRADUATION TRACKER: MAHASISWA</h1>
+
+    <div class="grid-container">
+        
+        <div class="card full-width">
+            <h3 style="color: var(--neon-blue);">Daftar Progres Mahasiswa</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Mahasiswa</th>
+                        <th>NIM</th>
+                        <th>Status Tugas</th>
+                        <th>Indikator</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table">
+                    <tr>
+                        <td>Budi Santoso</td>
+                        <td>2026001</td>
+                        <td>Selesai</td>
+                        <td><span class="led" style="background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);"></span></td>
+                    </tr>
+                    <tr>
+                        <td>Siti Aminah</td>
+                        <td>2026002</td>
+                        <td>Revisi</td>
+                        <td><span class="led" style="background: yellow; box-shadow: 0 0 10px yellow;"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card glow-pink">
+            <h3 style="color: var(--neon-pink);">Input Tugas Baru</h3>
+            <input type="text" id="mhs-name" placeholder="Nama Mahasiswa">
+            <input type="text" id="mhs-nim" placeholder="NIM">
+            <select id="mhs-status">
+                <option value="Selesai">Selesai (Kompeten)</option>
+                <option value="Revisi">Perlu Revisi</option>
+            </select>
+            <button class="btn" onclick="addStudent()">Simpan Data</button>
+        </div>
+
+        <div class="card glow-green">
+            <h3 style="color: var(--neon-green);">Statistik Kelulusan</h3>
+            <canvas id="myChart" style="max-height: 200px;"></canvas>
+        </div>
+
+        <div class="card full-width" style="border-color: #555;">
+            <h3 style="opacity: 0.6;">System Activity Log</h3>
+            <div id="log">>> Sistem Siap...</div>
+        </div>
+
+    </div>
+
+    <script>
+        // Inisialisasi Chart
+        let dataSelesai = 1;
+        let dataRevisi = 1;
+
+        const ctx = document.getElementById('myChart').getContext('2d');
+        let chart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Selesai', 'Revisi'],
+                datasets: [{
+                    data: [dataSelesai, dataRevisi],
+                    backgroundColor: ['#00ff88', '#ff00c1'],
+                    borderColor: '#0a0a0c',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: 'white' } } }
+            }
+        });
+
+        // Fungsi Tambah Mahasiswa & Update Grafik
+        function addStudent() {
+            const name = document.getElementById('mhs-name').value;
+            const nim = document.getElementById('mhs-nim').value;
+            const status = document.getElementById('mhs-status').value;
+
+            if(!name || !nim) return alert("Isi data lengkap!");
+
+            // Update Tabel
+            const table = document.getElementById('student-table');
+            const row = table.insertRow();
+            const color = (status === 'Selesai') ? 'var(--neon-green)' : 'yellow';
+            
+            row.innerHTML = `
+                <td>${name}</td>
+                <td>${nim}</td>
+                <td>${status}</td>
+                <td><span class="led" style="background: ${color}; box-shadow: 0 0 10px ${color};"></span></td>
+            `;
+
+            // Update Log
+            const log = document.getElementById('log');
+            log.innerHTML += `<div>[${new Date().toLocaleTimeString()}] Menambahkan: ${name} (${status})</div>`;
+            log.scrollTop = log.scrollHeight;
+
+            // Update Chart Logic
+            if(status === 'Selesai') dataSelesai++;
+            else dataRevisi++;
+            
+            chart.data.datasets[0].data = [dataSelesai, dataRevisi];
+            chart.update();
+
+            // Reset Form
+            document.getElementById('mhs-name').value = "";
+            document.getElementById('mhs-nim').value = "";
+        }
+    </script>
+</body>
+</html>
